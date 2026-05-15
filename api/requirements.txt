@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+streamlit
+joblib
+numpy
+pandas
+scikit-learn
+xgboost
+lightgbm
+catboost
+imbalanced-learn
+feature-engine
+pymysql
+sqlalchemy

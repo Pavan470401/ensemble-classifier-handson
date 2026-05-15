@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ensemble Movie Classification</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: rgba(255, 252, 246, 0.92);
+      --panel-strong: #fffaf2;
+      --ink: #1f2a44;
+      --muted: #586276;
+      --line: #d8cdb9;
+      --accent: #d96d3b;
+      --accent-dark: #a9461a;
+      --success: #217a5a;
+      --danger: #b93a32;
+      --shadow: 0 20px 50px rgba(31, 42, 68, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(217, 109, 59, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(33, 122, 90, 0.16), transparent 28%),
+        linear-gradient(180deg, #f8f3ea 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(31, 42, 68, 0.96), rgba(52, 73, 112, 0.9));
+      color: #fffaf2;
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(217, 109, 59, 0.16);
+    }
+
+    .eyebrow {
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 12px;
+      opacity: 0.78;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 0.95;
+      max-width: 760px;
+    }
+
+    .hero p {
+      max-width: 720px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: rgba(255, 250, 242, 0.86);
+      margin: 18px 0 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(216, 205, 185, 0.8);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+
+    .panel p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-strong);
+      color: var(--ink);
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      background: rgba(31, 42, 68, 0.08);
+      color: var(--ink);
+    }
+
+    .ghost {
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: rgba(33, 122, 90, 0.12);
+      color: var(--success);
+    }
+
+    .result-card {
+      display: none;
+      margin-top: 18px;
+      border: 1px solid rgba(216, 205, 185, 0.8);
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255, 250, 242, 0.95), rgba(255, 247, 236, 0.92));
+    }
+
+    .result-title {
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .prediction {
+      font-size: 2rem;
+      line-height: 1;
+      margin: 0 0 8px;
+    }
+
+    .confidence {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .meter {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(31, 42, 68, 0.08);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .meter-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), #f0ac67);
+      transition: width 0.35s ease;
+    }
+
+    .probabilities {
+      display: grid;
+      gap: 10px;
+    }
+
+    .probability-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.96rem;
+      border-bottom: 1px dashed rgba(88, 98, 118, 0.24);
+      padding-bottom: 8px;
+    }
+
+    .notes {
+      display: grid;
+      gap: 14px;
+    }
+
+    .note {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(31, 42, 68, 0.04);
+      border: 1px solid rgba(216, 205, 185, 0.72);
+    }
+
+    .note strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 20px, 100%);
+        margin: 20px auto;
+      }
+
+      .hero,
+      .panel {
+        border-radius: 20px;
+        padding: 20px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">FastAPI + Ensemble Learning</div>
+      <h1>Oscar Win Prediction Studio</h1>
+      <p>Enter a movie profile, send it to your trained ensemble pipeline, and inspect the predicted class with confidence scores from the deployed API.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Prediction Form</h2>
+        <p>Use your model artifacts from the notebook to score a new movie record in the browser.</p>
+
+        <form id="prediction-form">
+          <div class="form-grid">
+            <div class="field"><label for="Marketing expense">Marketing expense</label><input id="Marketing expense" name="Marketing expense" type="number" step="any" required></div>
+            <div class="field"><label for="Production expense">Production expense</label><input id="Production expense" name="Production expense" type="number" step="any" required></div>
+            <div class="field"><label for="Multiplex coverage">Multiplex coverage</label><input id="Multiplex coverage" name="Multiplex coverage" type="number" step="any" required></div>
+            <div class="field"><label for="Budget">Budget</label><input id="Budget" name="Budget" type="number" step="any" required></div>
+            <div class="field"><label for="Movie_length">Movie length</label><input id="Movie_length" name="Movie_length" type="number" step="any" required></div>
+            <div class="field"><label for="Lead_ Actor_Rating">Lead actor rating</label><input id="Lead_ Actor_Rating" name="Lead_ Actor_Rating" type="number" step="any" required></div>
+            <div class="field"><label for="Lead_Actress_rating">Lead actress rating</label><input id="Lead_Actress_rating" name="Lead_Actress_rating" type="number" step="any" required></div>
+            <div class="field"><label for="Director_rating">Director rating</label><input id="Director_rating" name="Director_rating" type="number" step="any" required></div>
+            <div class="field"><label for="Producer_rating">Producer rating</label><input id="Producer_rating" name="Producer_rating" type="number" step="any" required></div>
+            <div class="field"><label for="Critic_rating">Critic rating</label><input id="Critic_rating" name="Critic_rating" type="number" step="any" required></div>
+            <div class="field"><label for="Trailer_views">Trailer views</label><input id="Trailer_views" name="Trailer_views" type="number" step="any" required></div>
+            <div class="field"><label for="3D_available">3D available</label><select id="3D_available" name="3D_available"><option value="NO">NO</option><option value="YES">YES</option></select></div>
+            <div class="field"><label for="Time_taken">Time taken</label><input id="Time_taken" name="Time_taken" type="number" step="any" required></div>
+            <div class="field"><label for="Twitter_hastags">Twitter hastags</label><input id="Twitter_hastags" name="Twitter_hastags" type="number" step="any" required></div>
+            <div class="field"><label for="Genre">Genre</label><select id="Genre" name="Genre"><option value="Action">Action</option><option value="Comedy">Comedy</option><option value="Drama">Drama</option><option value="Thriller">Thriller</option></select></div>
+            <div class="field"><label for="Avg_age_actors">Average age of actors</label><input id="Avg_age_actors" name="Avg_age_actors" type="number" step="any" required></div>
+            <div class="field"><label for="Num_multiplex">Number of multiplexes</label><input id="Num_multiplex" name="Num_multiplex" type="number" step="any" required></div>
+            <div class="field"><label for="Collection">Collection</label><input id="Collection" name="Collection" type="number" step="any" required></div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Predict Oscar Outcome</button>
+            <button class="secondary" type="button" id="fill-sample">Fill Sample</button>
+            <button class="ghost" type="reset">Clear Form</button>
+          </div>
+        </form>
+
+        <div class="status" id="status-text">API ready. Submit a movie profile to get a prediction.</div>
+
+        <div class="result-card" id="result-card">
+          <div class="result-title">Prediction Result</div>
+          <div class="pill" id="result-pill">Model response received</div>
+          <h3 class="prediction" id="prediction-label">-</h3>
+          <p class="confidence" id="confidence-text">Confidence will appear here.</p>
+          <div class="meter"><div class="meter-bar" id="confidence-bar"></div></div>
+          <div class="probabilities" id="probabilities"></div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>How To Use</h2>
+        <p>This page talks directly to your running FastAPI backend at <code>/predict</code>.</p>
+        <div class="notes">
+          <div class="note">
+            <strong>Sample Fill</strong>
+            Use the sample button to load a realistic movie profile from your notebook examples.
+          </div>
+          <div class="note">
+            <strong>Prediction Meaning</strong>
+            The predicted class comes from your saved final ensemble model and the confidence comes from model probabilities.
+          </div>
+          <div class="note">
+            <strong>Swagger Still Available</strong>
+            You can still open <a href="/docs" target="_blank" rel="noreferrer">/docs</a> for API testing and <a href="/health" target="_blank" rel="noreferrer">/health</a> for service checks.
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const sampleRecord = {
+      "Marketing expense": 35.5,
+      "Production expense": 65.2,
+      "Multiplex coverage": 0.45,
+      "Budget": 38000.0,
+      "Movie_length": 142.0,
+      "Lead_ Actor_Rating": 8.2,
+      "Lead_Actress_rating": 8.0,
+      "Director_rating": 8.1,
+      "Producer_rating": 7.9,
+      "Critic_rating": 8.3,
+      "Trailer_views": 550000,
+      "3D_available": "YES",
+      "Time_taken": 110.0,
+      "Twitter_hastags": 240.0,
+      "Genre": "Thriller",
+      "Avg_age_actors": 30,
+      "Num_multiplex": 520,
+      "Collection": 52000
+    };
+
+    const form = document.getElementById("prediction-form");
+    const fillSampleButton = document.getElementById("fill-sample");
+    const statusText = document.getElementById("status-text");
+    const resultCard = document.getElementById("result-card");
+    const predictionLabel = document.getElementById("prediction-label");
+    const confidenceText = document.getElementById("confidence-text");
+    const confidenceBar = document.getElementById("confidence-bar");
+    const probabilitiesContainer = document.getElementById("probabilities");
+    const resultPill = document.getElementById("result-pill");
+
+    fillSampleButton.addEventListener("click", () => {
+      for (const [key, value] of Object.entries(sampleRecord)) {
+        const input = document.getElementById(key);
+        if (input) {
+          input.value = value;
+        }
+      }
+      statusText.textContent = "Sample movie values loaded. You can submit immediately or tweak them first.";
+      statusText.classList.remove("error");
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      statusText.textContent = "Scoring movie profile...";
+      statusText.classList.remove("error");
+
+      const formData = new FormData(form);
+      const record = {};
+
+      for (const [key, value] of formData.entries()) {
+        if (key === "3D_available" || key === "Genre") {
+          record[key] = value;
+        } else {
+          record[key] = Number(value);
+        }
+      }
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ records: [record] })
+        });
+
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload.detail || "Prediction request failed.");
+        }
+
+        const result = payload.predictions[0];
+        const confidence = typeof result.confidence === "number" ? result.confidence : null;
+
+        predictionLabel.textContent = result.predicted_class;
+        confidenceText.textContent = confidence === null
+          ? "Confidence not available for this model."
+          : `Confidence: ${(confidence * 100).toFixed(2)}%`;
+        confidenceBar.style.width = confidence === null ? "0%" : `${(confidence * 100).toFixed(2)}%`;
+        resultPill.textContent = `Prediction complete for ${payload.record_count} record`;
+
+        probabilitiesContainer.innerHTML = "";
+        if (result.class_probabilities) {
+          Object.entries(result.class_probabilities).forEach(([label, probability]) => {
+            const row = document.createElement("div");
+            row.className = "probability-row";
+            row.innerHTML = `<span>${label}</span><strong>${(probability * 100).toFixed(2)}%</strong>`;
+            probabilitiesContainer.appendChild(row);
+          });
+        }
+
+        resultCard.style.display = "block";
+        statusText.textContent = "Prediction successful.";
+      } catch (error) {
+        resultCard.style.display = "none";
+        statusText.textContent = error.message || "Something went wrong while requesting a prediction.";
+        statusText.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>

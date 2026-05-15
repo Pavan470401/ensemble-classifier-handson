@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "Marketing expense": 35.5,
+      "Production expense": 65.2,
+      "Multiplex coverage": 0.45,
+      "Budget": 38000.0,
+      "Movie_length": 142.0,
+      "Lead_ Actor_Rating": 8.2,
+      "Lead_Actress_rating": 8.0,
+      "Director_rating": 8.1,
+      "Producer_rating": 7.9,
+      "Critic_rating": 8.3,
+      "Trailer_views": 550000,
+      "3D_available": "YES",
+      "Time_taken": 110.0,
+      "Twitter_hastags": 240.0,
+      "Genre": "Thriller",
+      "Avg_age_actors": 30,
+      "Num_multiplex": 520,
+      "Collection": 52000
+    }
+  ]
+}
